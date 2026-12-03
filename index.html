@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="원하는 여행 장소를 입력하면 실시간 웹 검색으로 대중 인기 명소 5곳과 실제 사진을 찾아 생생한 여행 블로그를 만들어 주는 GoodPlace" />
+  <title>GoodPlace — 실시간 웹 검색 추천 여행지 블로그</title>
+
+  <!-- Google Fonts: 매거진 스타일 한글 명조/고딕 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet" />
+
+  <!-- 순수 CSS 디자인 시스템 -->
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/reset.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+</head>
+<body>
+  <!-- 상단 네비게이션 헤더 -->
+  <header class="site-header">
+    <div class="site-header__inner container">
+      <a href="./" class="brand-logo" id="brandLogoLink" aria-label="GoodPlace 홈으로 이동">
+        <span class="brand-logo__mark" aria-hidden="true">GP</span>
+        <span>GoodPlace</span>
+        <span class="brand-logo__sub">Travel Journal</span>
+      </a>
+
+      <!-- 블로그 조회 중 빠른 재검색창 -->
+      <form class="header-search" id="headerSearchForm" role="search" hidden>
+        <input
+          type="text"
+          id="headerSearchInput"
+          placeholder="다른 여행지 검색 (예: 부산, 파리)"
+          aria-label="다른 여행지 검색"
+          autocomplete="off"
+        />
+        <button type="submit" class="btn btn--primary btn--sm">검색</button>
+      </form>
+
+      <div class="site-header__actions">
+        <button type="button" class="icon-btn" id="openBookmarksBtn" aria-label="스크랩북 열기">
+          <span>★ 스크랩</span>
+          <span class="count-pill" id="bookmarkCount" hidden>0</span>
+        </button>
+        <button type="button" class="icon-btn" id="themeToggleBtn" aria-label="다크 모드로 전환">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="mainContent">
+    <!-- 1. 랜딩 페이지 뷰 -->
+    <section id="landingView">
+      <div class="landing-hero">
+        <div class="container">
+          <div class="landing-hero__inner">
+            <span class="landing-eyebrow">🌍 실시간 웹 검색 기반 여행 블로그 생성기</span>
+            <h1 class="landing-title">
+              어디로 떠나고 싶으신가요?<br />
+              <em>인기 명소 5곳</em>을 여행기처럼 담아드려요
+            </h1>
+            <p class="landing-subtitle">
+              국내·해외 원하는 여행 장소를 입력하면 실시간 웹 검색으로 대중에게 가장 사랑받는 명소 5곳과
+              실제 풍경 사진을 찾아, 마치 직접 다녀온 것처럼 생생한 여행 블로그 페이지로 완성해 드립니다.
+            </p>
+
+            <!-- 핵심 여행지 입력 검색창 -->
+            <form class="hero-search-form" id="landingSearchForm" role="search">
+              <span class="hero-search-form__icon" aria-hidden="true">🧭</span>
+              <input
+                type="text"
+                id="landingSearchInput"
+                placeholder="여행 장소를 입력하세요 (예: 제주도, 경주, 부산, 교토, 파리)"
+                aria-label="여행 장소 입력"
+                autocomplete="off"
+                required
+              />
+              <button type="submit" class="btn btn--primary">여행 블로그 만들기</button>
+            </form>
+
+            <!-- 빠른 추천 칩 -->
+            <div class="quick-chips" id="quickChips" aria-label="추천 여행지 바로 검색"></div>
+
+            <!-- 최근 검색 기록 -->
+            <div class="recent-searches" id="recentSearchesSection" hidden>
+              <div id="recentSearchesList" class="recent-searches"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 인기 추천 여행지 6선 & 서비스 소개 -->
+      <div class="landing-discovery container">
+        <div class="section-header-center">
+          <p class="section-eyebrow">POPULAR DESTINATIONS</p>
+          <h2 class="section-heading">지금 대중이 가장 사랑하는 여행지</h2>
+          <p class="section-desc">카드를 클릭하면 해당 여행지의 대표 명소 5곳을 실시간 검색해 바로 여행 블로그를 펼쳐 보여드립니다.</p>
+        </div>
+
+        <div class="popular-grid" id="popularGrid"></div>
+
+        <section class="how-strip" aria-label="GoodPlace 동작 방식">
+          <div class="how-strip__grid">
+            <div class="how-item">
+              <span class="how-item__num">01</span>
+              <h3 class="how-item__title">실시간 웹 검색 탐색</h3>
+              <p class="how-item__text">입력한 여행지의 관광 섹션·카테고리·위치 정보와 30일 인기도를 실시간 분석해 검증된 명소 5곳을 선별합니다.</p>
+            </div>
+            <div class="how-item">
+              <span class="how-item__num">02</span>
+              <h3 class="how-item__title">여행지 맞춤 실제 사진</h3>
+              <p class="how-item__text">Wikipedia와 Wikimedia Commons에서 비사진(지도·로고)을 걸러내고 명소와 꼭 맞는 실제 풍경 사진만 가져옵니다.</p>
+            </div>
+            <div class="how-item">
+              <span class="how-item__num">03</span>
+              <h3 class="how-item__title">1인칭 여행 블로그 완성</h3>
+              <p class="how-item__text">직접 걸어본 듯한 에세이 스토리, 코스 네비게이션, 지도 링크, 사진첩, Markdown 저장까지 한 번에 제공합니다.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- 2. 실시간 검색 로딩 뷰 -->
+    <section id="loadingView" class="loading-view container" aria-live="polite" hidden>
+      <div class="loading-compass" aria-hidden="true">🧭</div>
+      <h2 class="loading-title" id="loadingTitle">여행 블로그를 작성하고 있어요</h2>
+      <p class="loading-status" id="loadingStatus">실시간 웹 검색으로 인기 명소 5곳과 사진을 수집하는 중입니다...</p>
+      <div class="skeleton-stack" aria-hidden="true">
+        <div class="skeleton-box skeleton-box--hero"></div>
+        <div class="skeleton-box skeleton-box--line"></div>
+        <div class="skeleton-box skeleton-box--card"></div>
+        <div class="skeleton-box skeleton-box--card"></div>
+      </div>
+    </section>
+
+    <!-- 3. 생성된 여행 블로그 출력 뷰 -->
+    <section id="blogView" hidden></section>
+
+    <!-- 4. 오류 안내 뷰 -->
+    <section id="errorView" class="error-view" hidden>
+      <div class="error-view__icon" aria-hidden="true">🗺️</div>
+      <h2 class="error-view__title">여행 정보를 불러오지 못했어요</h2>
+      <p class="error-view__msg" id="errorMessage"></p>
+      <button type="button" class="btn btn--primary" id="errorHomeBtn">랜딩 페이지로 돌아가기</button>
+    </section>
+  </main>
+
+  <!-- 푸터 -->
+  <footer class="site-footer">
+    <div class="site-footer__inner container">
+      <div>
+        <strong>GoodPlace</strong> · 순수 HTML, CSS, JavaScript로 구현된 실시간 여행지 추천 웹 블로그
+      </div>
+      <div>
+        정보 및 사진 출처: Wikipedia · Wikimedia Commons · OpenStreetMap
+      </div>
+    </div>
+  </footer>
+
+  <!-- 스크랩북 모달 -->
+  <div class="modal-backdrop" id="bookmarksModal" role="dialog" aria-modal="true" aria-labelledby="bookmarksModalTitle" hidden>
+    <div class="modal-panel">
+      <div class="modal-panel__header">
+        <h3 class="modal-panel__title" id="bookmarksModalTitle">★ 내 여행 스크랩북</h3>
+        <button type="button" class="btn btn--ghost btn--sm" id="closeBookmarksBtn" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-panel__body" id="bookmarksList"></div>
+    </div>
+  </div>
+
+  <!-- 사진 확대 라이트박스 모달 -->
+  <div class="modal-backdrop" id="lightboxModal" role="dialog" aria-modal="true" aria-label="여행 사진 크게 보기" hidden>
+    <button type="button" class="lightbox-close" id="lightboxCloseBtn" aria-label="사진 닫기">✕</button>
+    <div class="lightbox-stage">
+      <div class="lightbox-stage__img-wrap">
+        <button type="button" class="lightbox-nav lightbox-nav--prev" id="lightboxPrevBtn" aria-label="이전 사진">‹</button>
+        <img src="" alt="" class="lightbox-stage__img" id="lightboxImg" />
+        <button type="button" class="lightbox-nav lightbox-nav--next" id="lightboxNextBtn" aria-label="다음 사진">›</button>
+      </div>
+      <div class="lightbox-meta">
+        <div id="lightboxCaption"></div>
+        <div class="lightbox-credit" id="lightboxCredit"></div>
+        <div class="lightbox-credit" id="lightboxCounter"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 하단 토스트 알림 -->
+  <div class="toast" id="toastNotification" role="status" aria-live="polite"></div>
+
+  <!-- 순수 JS 모듈 (의존성 순서대로 로드, file:// 및 http:// 모두 호환) -->
+  <script src="js/config.js"></script>
+  <script src="js/imageSearchService.js"></script>
+  <script src="js/webSearchService.js"></script>
+  <script src="js/blogWriter.js"></script>
+  <script src="js/uiRenderer.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

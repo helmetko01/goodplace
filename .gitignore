@@ -1,0 +1,20 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Environment & Secrets
+.env
+.env.local
+
+# Logs & Temp
+*.log
+*.tmp
+temp/
+
+# Python / Node caches (if local static server tools are used)
+__pycache__/
+.venv/
+node_modules/
